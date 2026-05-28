@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photo Checklist">
+<meta name="theme-color" content="#EE3F35">
+<title>Landmark Property Photo Checklist</title>
+<style>
+  :root {
+    --red: #EE3F35;
+    --red-dark: #C8332A;
+    --red-950: #330805;
+    --gray: #595959;
+    --body: #333333;
+    --fill: #F2F2F2;
+    --hairline: #CCCCCC;
+    --white: #FFFFFF;
+    --green: #2A8F4F;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Arial, sans-serif;
+    color: var(--body);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: contain;
+  }
+  body { min-height: 100vh; padding-bottom: calc(96px + var(--safe-bottom)); }
+
+  /* ===== HEADER ===== */
+  .top {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--hairline);
+    padding: calc(10px + var(--safe-top)) 16px 8px;
+  }
+  .logo-row { display: flex; justify-content: center; align-items: center; }
+  .logo-row svg { width: 220px; max-width: 80%; height: auto; }
+  .top-meta {
+    text-align: center;
+    font-family: Cambria, Georgia, "Times New Roman", serif;
+    color: var(--gray);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 4px 0 8px;
+  }
+  .rule { height: 2px; background: var(--red); margin: 6px -16px 8px; }
+  .progress-wrap {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--gray);
+  }
+  .progress-bar {
+    flex: 1; height: 6px; background: var(--fill); border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; background: var(--red);
+    transition: width .25s ease;
+  }
+  .progress-num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--body); }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 18px 16px 4px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: Cambria, Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+    color: var(--red-950);
+    margin: 0 0 4px;
+    text-transform: uppercase;
+  }
+  .hero p {
+    font-family: Cambria, Georgia, serif;
+    font-style: italic;
+    color: var(--gray);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  /* ===== ADDRESS / NEW SHOOT ===== */
+  .shoot-bar {
+    margin: 16px 16px 0;
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .shoot-bar label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .shoot-bar input {
+    width: 100%;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--white);
+    color: var(--body);
+  }
+  .shoot-bar input:focus { outline: 2px solid var(--red); outline-offset: -2px; }
+  .shoot-bar .meta-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; font-size: 12px; color: var(--gray);
+  }
+  .reset-btn {
+    background: none; border: none; color: var(--red);
+    font-size: 13px; font-weight: 600; padding: 6px 0; cursor: pointer;
+  }
+  .reset-btn:active { opacity: 0.5; }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    margin: 14px 16px 0;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--white);
+    cursor: pointer;
+    user-select: none;
+    min-height: 56px;
+  }
+  .section-head:active { background: var(--fill); }
+  .section-title {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .section-progress {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gray);
+    margin-right: 10px;
+    font-weight: 600;
+  }
+  .section-progress.complete { color: var(--green); }
+  .section-progress.reference {
+    color: var(--red);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    font-size: 10px;
+  }
+
+  /* Reference-only items (no checkboxes) */
+  .ref-item {
+    display: flex; align-items: flex-start;
+    padding: 12px 16px;
+    border-top: 1px solid var(--fill);
+    min-height: 44px;
+  }
+  .ref-item:first-of-type { border-top: none; }
+  .ref-bullet {
+    flex: 0 0 6px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    margin: 9px 14px 0 0;
+  }
+  .ref-text {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--body);
+  }
+  .chevron {
+    width: 12px; height: 12px;
+    border-right: 2px solid var(--gray);
+    border-bottom: 2px solid var(--gray);
+    transform: rotate(-45deg);
+    transition: transform .2s ease;
+  }
+  .section.open .chevron { transform: rotate(45deg); }
+  .section-body {
+    display: none;
+    padding: 0 0 6px;
+    border-top: 1px solid var(--hairline);
+  }
+  .section.open .section-body { display: block; }
+
+  .group-title {
+    font-family: Cambria, Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--gray);
+    padding: 12px 16px 6px;
+  }
+
+  /* ===== ITEMS ===== */
+  .item {
+    display: flex; align-items: flex-start;
+    padding: 14px 16px;
+    border-top: 1px solid var(--fill);
+    cursor: pointer;
+    min-height: 52px;
+  }
+  .item:first-child { border-top: none; }
+  .item:active { background: var(--fill); }
+  .check {
+    flex: 0 0 24px;
+    width: 24px; height: 24px;
+    border: 2px solid var(--hairline);
+    border-radius: 6px;
+    margin-right: 12px;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s ease;
+    background: var(--white);
+  }
+  .item.checked .check {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .item.checked .check::after {
+    content: "";
+    width: 6px; height: 11px;
+    border-right: 2.5px solid var(--white);
+    border-bottom: 2.5px solid var(--white);
+    transform: rotate(45deg) translate(-1px, -1px);
+    display: block;
+  }
+  .item-text {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--body);
+  }
+  .item.checked .item-text {
+    color: var(--gray);
+    text-decoration: line-through;
+    text-decoration-color: var(--hairline);
+  }
+  .item-text small {
+    display: block;
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  /* ===== iPHONE SETTINGS TABLE ===== */
+  .settings-grid {
+    padding: 8px 16px 12px;
+  }
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--fill);
+    gap: 12px;
+  }
+  .setting-row:first-child { border-top: none; }
+  .setting-name { font-size: 14px; color: var(--body); flex: 1; }
+  .setting-name small { display: block; color: var(--gray); font-size: 12px; margin-top: 2px; }
+  .setting-value {
+    background: var(--fill);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--body);
+    white-space: nowrap;
+  }
+  .setting-value.on { color: var(--green); }
+  .setting-value.off { color: var(--red); }
+
+  /* ===== TIME PILLS ===== */
+  .pill-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 10px 16px 14px;
+  }
+  .pill {
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--body);
+  }
+  .pill.good { background: #E6F4EA; color: var(--green); border: 1px solid #BFE0CB; }
+  .pill.bad { background: #FCEAE9; color: var(--red-dark); border: 1px solid #F5C5C2; }
+
+  /* ===== FOOTER BUTTON ===== */
+  .footer-cta {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 12px 16px calc(12px + var(--safe-bottom));
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--white) 35%);
+    z-index: 40;
+  }
+  .review-btn {
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(238,63,53,0.25);
+  }
+  .review-btn:active { background: var(--red-dark); transform: translateY(1px); }
+  .review-btn:disabled { background: var(--hairline); box-shadow: none; cursor: not-allowed; }
+
+  /* ===== MODAL ===== */
+  .modal-back {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+  }
+  .modal-back.show { display: flex; }
+  .modal {
+    background: var(--white);
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    overflow-y: auto;
+    padding: 4px 0 calc(20px + var(--safe-bottom));
+  }
+  .modal-grab {
+    width: 36px; height: 4px;
+    background: var(--hairline);
+    border-radius: 2px;
+    margin: 8px auto 12px;
+  }
+  .modal h2 {
+    font-family: Cambria, Georgia, serif;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 18px;
+    color: var(--red-950);
+    letter-spacing: 1px;
+    margin: 0 16px 4px;
+  }
+  .modal-sub {
+    text-align: center;
+    font-family: Cambria, Georgia, serif;
+    font-style: italic;
+    color: var(--gray);
+    font-size: 13px;
+    margin: 0 16px 14px;
+  }
+  .modal-rule {
+    height: 2px; background: var(--red); margin: 0 16px 14px;
+  }
+  .modal-section {
+    padding: 6px 16px 12px;
+  }
+  .modal-section h3 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin: 0 0 8px;
+  }
+  .modal-list {
+    margin: 0; padding: 0; list-style: none;
+  }
+  .modal-list li {
+    padding: 8px 0;
+    border-top: 1px solid var(--fill);
+    font-size: 14px;
+    color: var(--body);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .modal-list li:first-child { border-top: none; }
+  .modal-list .dot {
+    flex: 0 0 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-top: 7px;
+  }
+  .modal-list .dot.done { background: var(--green); }
+  .reminder-box {
+    background: var(--fill);
+    border-radius: 10px;
+    margin: 0 16px 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--body);
+    line-height: 1.5;
+  }
+  .reminder-box strong {
+    display: block;
+    color: var(--red);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .modal-buttons {
+    display: flex; gap: 10px;
+    margin: 6px 16px 0;
+  }
+  .btn-secondary {
+    flex: 1;
+    background: var(--white);
+    color: var(--body);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:active { background: var(--fill); }
+  .btn-primary {
+    flex: 1;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:active { background: var(--red-dark); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 110px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--body);
+    color: var(--white);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all .25s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Upload to OneDrive panel */
+  .upload-panel {
+    margin: 18px 16px 0;
+    background: linear-gradient(135deg, #FFFFFF 0%, #FAFAFA 100%);
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    text-align: center;
+  }
+  .upload-panel .upload-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .upload-panel h3 {
+    font-family: Cambria, Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--red-950);
+    margin: 0 0 4px;
+  }
+  .upload-panel p {
+    font-family: Cambria, Georgia, serif;
+    font-style: italic;
+    color: var(--gray);
+    font-size: 13px;
+    margin: 0 0 14px;
+    line-height: 1.4;
+  }
+  .upload-panel .upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(238,63,53,0.25);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .upload-btn:active { background: var(--red-dark); transform: translateY(1px); }
+  .upload-btn svg { width: 22px; height: 22px; }
+  .upload-panel .upload-hint {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.4;
+  }
+
+  /* Footer brand strip */
+  .brand-footer {
+    text-align: center;
+    font-family: Cambria, Georgia, serif;
+    color: var(--gray);
+    font-size: 11px;
+    padding: 24px 16px 8px;
+    letter-spacing: 1px;
+  }
+  .brand-footer .footer-rule { height: 1px; background: var(--red); margin: 0 0 10px; }
+</style>
+</head>
+<body>
+
+<!-- ====== STICKY HEADER ====== -->
+<header class="top">
+  <div class="logo-row">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1203.38 161.79" aria-label="Landmark">
+      <style>.lr{fill:#ee3f35}.lg{fill:#595959}</style>
+      <path class="lr" d="M0,128.69v31.54h50.33v-31.54H0ZM35.22,150.32h-6.51v-11.73h6.51v11.73ZM45.44,150.32h-6.51v-11.73h6.51s0,11.73,0,11.73Z"/>
+      <path class="lr" d="M241.88,160.03h-112.06v-6.58c4.04-.13,7.3-.47,9.79-1.04,2.48-.58,4.42-1.57,5.81-2.96s2.31-3.35,2.77-5.9c.47-2.54.71-5.84.71-9.9V52.83c0-4.05-.21-7.32-.63-9.81-.41-2.48-1.21-4.45-2.42-5.9-1.21-1.44-2.97-2.42-5.29-2.94-2.32-.53-5.33-.9-9.02-1.13v-6.6h52.73v6.6c-3.7.11-6.68.46-8.94,1.04-2.25.57-3.99,1.61-5.21,3.13-1.21,1.5-2.02,3.58-2.42,6.25-.41,2.66-.6,6.18-.6,10.56v74.77c0,4.86.49,8.83,1.48,11.9.98,3.06,2.66,5.43,5.02,7.1,2.38,1.68,5.53,2.84,9.46,3.48,3.93.63,8.9.94,14.92.94,6.59,0,12.15-.38,16.65-1.13,4.51-.75,8.3-2.07,11.38-3.98,3.07-1.92,5.5-4.57,7.29-7.98,1.79-3.42,3.32-7.84,4.58-13.27h6.6l-2.6,34.17h0Z"/>
+      <path class="lr" d="M325.62,111.64h-46.33c-1.96,4.74-3.64,8.93-5.02,12.58-1.39,3.64-2.52,6.79-3.4,9.46-.86,2.66-1.47,4.91-1.81,6.75-.35,1.85-.52,3.35-.52,4.52,0,3.24,1.04,5.47,3.13,6.69,2.08,1.21,5.55,1.81,10.4,1.81v6.58h-42.15v-6.58c2.67-.34,4.95-.81,6.85-1.4,1.9-.58,3.57-1.4,5.02-2.44,1.46-1.04,2.73-2.4,3.83-4.06,1.09-1.68,2.17-3.73,3.21-6.17l45.1-112.94h7.46l39.38,97.85c2.67,6.47,4.98,11.65,6.94,15.52,1.97,3.88,3.88,6.8,5.73,8.77,1.84,1.96,3.84,3.23,5.98,3.81,2.14.57,4.71.85,7.73.85v6.77h-56.56v-6.77c6.13,0,10.34-.57,12.67-1.73,2.32-1.15,3.48-3.06,3.48-5.73,0-1.15-.06-2.22-.19-3.21-.11-.98-.31-2.05-.6-3.21-.29-1.15-.7-2.45-1.23-3.9-.52-1.44-1.18-3.15-1.98-5.13l-7.1-18.73-.02.04ZM282.77,102.95h39.54l-19.25-51.17-20.29,51.17Z"/>
+      <path class="lr" d="M485.2,161.76l-82.4-108.58h-.71v74.06c0,5.79.2,10.37.6,13.73.42,3.35,1.23,5.95,2.44,7.79,1.21,1.85,2.94,3.06,5.19,3.65,2.26.57,5.25.92,8.96,1.04v6.58h-46.67v-6.58c4.04-.13,7.3-.5,9.79-1.13,2.48-.64,4.42-1.82,5.81-3.56,1.39-1.73,2.31-4.19,2.77-7.38.47-3.18.71-7.49.71-12.94V58.03c0-4.86-.21-8.88-.63-12.06-.41-3.18-1.21-5.69-2.42-7.54-1.21-1.84-2.97-3.15-5.29-3.9-2.32-.76-5.33-1.26-9.02-1.48v-6.6h34.35l75.81,101.15h.69V59.24c0-5.67-.2-10.2-.6-13.6-.41-3.42-1.22-6.05-2.44-7.9-1.21-1.86-2.95-3.07-5.21-3.65-2.25-.58-5.22-.93-8.92-1.04v-6.6h46.67v6.6c-4.06.11-7.33.49-9.81,1.13-2.49.64-4.43,1.83-5.81,3.56-1.39,1.72-2.31,4.21-2.77,7.46-.46,3.24-.69,7.52-.69,12.83v103.73h-10.42.02Z"/>
+      <path class="lr" d="M510.2,160.03v-6.58c4.4-.13,7.96-.44,10.67-.96,2.72-.53,4.83-1.51,6.33-2.96,1.51-1.44,2.53-3.41,3.04-5.9.53-2.48.79-5.81.79-9.98V52.83c0-4.05-.21-7.32-.63-9.81-.41-2.48-1.21-4.45-2.42-5.9-1.21-1.44-2.97-2.42-5.29-2.94-2.32-.53-5.33-.9-9.02-1.13v-6.6h60.9c10.4,0,20.03,1.74,28.88,5.21,8.84,3.47,16.48,8.27,22.9,14.4s11.42,13.41,15,21.85c3.59,8.45,5.4,17.64,5.4,27.58s-1.68,18.2-5.04,26.13c-3.35,7.92-8.06,14.71-14.15,20.38-6.07,5.67-13.33,10.09-21.77,13.27-8.43,3.18-17.68,4.77-27.75,4.77h-67.84ZM552.2,34.95c-1.97,0-2.96.99-2.96,2.96v93.85c0,13.18,8.61,19.77,25.85,19.77,15.84,0,27.98-4.71,36.42-14.13,8.44-9.43,12.67-23.28,12.67-41.56,0-9.59-1.16-18.15-3.48-25.67-2.31-7.53-5.63-13.89-9.96-19.08-4.33-5.21-9.57-9.2-15.71-11.98-6.13-2.78-13.06-4.17-20.81-4.17h-22.02,0Z"/>
+      <path class="lr" d="M728.88,128.97l45.1-102.52h38.85v6.6c-3.7.11-6.68.58-8.94,1.4-2.25.81-3.99,2.16-5.21,4.06-1.21,1.91-2.02,4.54-2.42,7.9-.41,3.35-.6,7.63-.6,12.83v68c0,5.79.23,10.37.69,13.73.46,3.35,1.35,5.95,2.69,7.79,1.33,1.85,3.24,3.06,5.73,3.65,2.48.57,5.75.92,9.79,1.04v6.58h-56.21v-6.58c4.05-.13,7.32-.5,9.81-1.13,2.48-.64,4.42-1.82,5.81-3.56,1.39-1.73,2.31-4.19,2.77-7.38.46-3.18.69-7.49.69-12.94V47.97h-1.73l-50.65,113.79h-3.83l-49.77-113.79h-.71v79.27c0,5.79.23,10.37.69,13.73.47,3.35,1.36,5.95,2.69,7.79,1.33,1.85,3.24,3.06,5.73,3.65,2.5.57,5.77.92,9.81,1.04v6.58h-48.4v-6.58c4.04-.13,7.3-.5,9.79-1.13,2.48-.64,4.42-1.82,5.81-3.56,1.39-1.73,2.31-4.19,2.77-7.38.47-3.18.71-7.49.71-12.94V58.03c0-4.86-.21-8.88-.63-12.06-.41-3.18-1.21-5.69-2.42-7.54-1.21-1.84-2.97-3.15-5.29-3.9-2.32-.76-5.33-1.26-9.02-1.48v-6.6h41.46l43.73,102.52h.71Z"/>
+      <path class="lr" d="M897.43,111.64h-46.33c-1.96,4.74-3.64,8.93-5.02,12.58-1.39,3.64-2.52,6.79-3.4,9.46-.86,2.66-1.47,4.91-1.81,6.75-.35,1.85-.52,3.35-.52,4.52,0,3.24,1.04,5.47,3.13,6.69,2.08,1.21,5.55,1.81,10.4,1.81v6.58h-42.15v-6.58c2.67-.34,4.95-.81,6.85-1.4,1.9-.58,3.57-1.4,5.02-2.44,1.46-1.04,2.73-2.4,3.83-4.06,1.09-1.68,2.17-3.73,3.21-6.17l45.1-112.94h7.46l39.38,97.85c2.67,6.47,4.98,11.65,6.94,15.52,1.97,3.88,3.88,6.8,5.73,8.77,1.84,1.96,3.84,3.23,5.98,3.81,2.14.57,4.71.85,7.73.85v6.77h-56.56v-6.77c6.13,0,10.34-.57,12.67-1.73,2.32-1.15,3.48-3.06,3.48-5.73,0-1.15-.06-2.22-.19-3.21-.11-.98-.31-2.05-.6-3.21-.29-1.15-.7-2.45-1.23-3.9-.52-1.44-1.18-3.15-1.98-5.13l-7.1-18.73-.02.04ZM854.57,102.95h39.54l-19.25-51.17-20.29,51.17Z"/>
+      <path class="lr" d="M1051.31,59.93c0,9.25-2.78,16.95-8.33,23.08-5.54,6.13-14.39,10.23-26.54,12.31l38.35,46.15c3.13,3.82,6.56,6.57,10.31,8.25,3.76,1.67,8.25,2.91,13.46,3.73v6.58h-33.5l-42.5-54.48c-1.5-1.96-2.92-3.51-4.25-4.67-1.32-1.17-2.71-2.06-4.17-2.69-1.45-.64-3.12-1.04-5.02-1.21-1.91-.18-4.19-.27-6.85-.27v36.08c0,4.28.26,7.78.77,10.5.53,2.71,1.63,4.82,3.29,6.33,1.68,1.5,4.11,2.52,7.29,3.04,3.18.52,7.38.77,12.58.77v6.58h-61.23v-6.58c4.04-.13,7.3-.47,9.79-1.04,2.48-.58,4.42-1.57,5.81-2.96s2.31-3.35,2.77-5.9c.47-2.54.71-5.84.71-9.9V52.83c0-4.05-.21-7.32-.63-9.81-.41-2.48-1.21-4.45-2.42-5.9-1.21-1.44-2.97-2.42-5.29-2.94-2.32-.53-5.33-.9-9.02-1.13v-6.6h54.48c15.96,0,28.3,2.95,37.02,8.85,8.73,5.91,13.1,14.11,13.1,24.63h.02ZM982.27,88.03h12.31c11.57,0,20.16-2.11,25.77-6.33s8.42-11.19,8.42-20.9-2.23-16.08-6.69-20.13-11.43-6.06-20.9-6.06h-15.96c-1.97,0-2.96.98-2.96,2.94v50.48h.01Z"/>
+      <path class="lr" d="M1111.12,132.45c0,4.39.23,7.97.69,10.75.47,2.78,1.4,4.93,2.77,6.44,1.39,1.5,3.3,2.52,5.73,3.04,2.43.52,5.67.77,9.73.77v6.58h-56.21v-6.58c4.04,0,7.3-.26,9.79-.77,2.48-.53,4.42-1.51,5.81-2.96,1.39-1.46,2.31-3.48,2.77-6.08.47-2.59.71-5.92.71-9.98V52.83c0-4.4-.27-7.9-.79-10.5-.52-2.59-1.44-4.59-2.77-5.98-1.33-1.39-3.1-2.28-5.29-2.69-2.2-.4-5.03-.6-8.5-.6v-6.6h52.73v6.6c-3.46,0-6.29.23-8.5.69-2.2.46-3.96,1.45-5.29,2.96-1.32,1.5-2.22,3.61-2.69,6.33-.46,2.71-.69,6.38-.69,11v42.85l43.38-52.21c2.3-2.9,3.46-5.16,3.46-6.77,0-3.23-3.29-4.85-9.88-4.85v-6.6h41.79v6.42c-2.31,0-4.33.15-6.06.44-1.74.29-3.45.91-5.13,1.83-1.67.92-3.43,2.24-5.29,3.98-1.85,1.74-3.99,3.99-6.42,6.77l-32.6,37.65,50.65,60.9c2.89,3.35,5.6,5.69,8.15,7.02s5.97,2,10.25,2v6.58h-53.25v-6.58c4.5,0,7.73-.38,9.69-1.13,1.97-.76,2.96-1.95,2.96-3.56,0-.93-.47-2.26-1.4-4-.92-1.73-2.42-3.88-4.5-6.42l-33.81-41.63-11.98,13.88v21.85h0Z"/>
+      <path class="lr" d="M82.2,116.12l-25.17,12.57v31.54h50.33v-31.54l-25.17-12.57h0ZM92.26,150.32h-6.51v-11.73h6.51v11.73ZM102.47,150.32h-6.51v-11.73h6.51v11.73Z"/>
+      <path class="lg" d="M75.34,26.74V0H29.97v26.74h-15.26v26.78H0v68.67h57.03l25.17-12.57,25.17,12.57V26.74h-32.03ZM37.69,89.67h-6.52v-11.73h6.52v11.73ZM37.69,72.82h-6.52v-11.73h6.52v11.73ZM37.69,56.17h-6.52v-11.73h6.52v11.73ZM48.7,89.61h-6.52v-11.73h6.52v11.73ZM48.7,72.82h-6.52v-11.73h6.52v11.73ZM48.7,56.17h-6.52v-11.73h6.52v11.73ZM78.85,44.44h6.52v11.73h-6.52v-11.73ZM85.46,89.67h-6.52v-11.73h6.52v11.73ZM85.46,72.82h-6.52v-11.73h6.52v11.73ZM96.88,89.67h-6.52v-11.73h6.52v11.73ZM96.88,72.89h-6.52v-11.73h6.52v11.73ZM96.88,56.17h-6.52v-11.73h6.52v11.73Z"/>
+    </svg>
+  </div>
+  <div class="top-meta">455 W STUART RD &nbsp;|&nbsp; BELLINGHAM, WA 98226</div>
+  <div class="rule"></div>
+  <div class="progress-wrap">
+    <span class="progress-num"><span id="doneCount">0</span> of <span id="totalCount">0</span></span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-num" id="progressPct">0%</span>
+  </div>
+</header>
+
+<!-- ====== HERO ====== -->
+<div class="hero">
+  <h1>Property Photo Checklist</h1>
+  <p>iPhone settings &amp; field shot list</p>
+</div>
+
+<!-- ====== ADDRESS / RESET ====== -->
+<div class="shoot-bar">
+  <label for="addr">Property Address</label>
+  <input id="addr" type="text" placeholder="e.g. 1234 Main St, Bellingham" autocomplete="off" autocapitalize="words">
+  <div class="meta-row">
+    <span id="dateStamp">Started: —</span>
+    <button class="reset-btn" id="resetBtn">Start New Shoot</button>
+  </div>
+</div>
+
+<!-- ====== SECTION 1: BEFORE YOU SHOOT ====== -->
+<section class="section open" data-key="prep">
+  <div class="section-head">
+    <span class="section-title">Before You Shoot</span>
+    <span class="section-progress" data-progress></span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="group-title">Prepare the Space</div>
+    <div class="item" data-id="p1"><div class="check"></div><div class="item-text">Turn on <b>ALL</b> lights — ceiling, lamps, under-cabinet</div></div>
+    <div class="item" data-id="p2"><div class="check"></div><div class="item-text">Open all blinds and curtains</div></div>
+    <div class="item" data-id="p3"><div class="check"></div><div class="item-text">Remove clutter, trash, and cleaning supplies</div></div>
+    <div class="item" data-id="p4"><div class="check"></div><div class="item-text">Close toilet lids, cabinet doors, and drawers</div></div>
+    <div class="item" data-id="p5"><div class="check"></div><div class="item-text">Straighten furniture, rugs, and blinds</div></div>
+    <div class="item" data-id="p6"><div class="check"></div><div class="item-text">Clear driveways and walkways for exterior shots</div></div>
+
+    <div class="group-title">Prepare Your Phone</div>
+    <div class="item" data-id="p7"><div class="check"></div><div class="item-text">Charge phone &amp; clean camera lens with a soft cloth</div></div>
+    <div class="item" data-id="p8"><div class="check"></div><div class="item-text">Free up at least <b>5 GB</b> of storage</div></div>
+  </div>
+</section>
+
+<!-- ====== SECTION 2: iPHONE CAMERA SETTINGS ====== -->
+<section class="section" data-key="settings">
+  <div class="section-head">
+    <span class="section-title">iPhone Camera Settings</span>
+    <span class="section-progress" data-progress></span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="group-title">Settings App → Camera</div>
+    <div class="settings-grid">
+      <div class="setting-row"><div class="setting-name">Format <small>so files work everywhere</small></div><div class="setting-value">Most Compatible</div></div>
+      <div class="setting-row"><div class="setting-name">Grid</div><div class="setting-value on">ON</div></div>
+      <div class="setting-row"><div class="setting-name">Level</div><div class="setting-value on">ON</div></div>
+      <div class="setting-row"><div class="setting-name">Mirror Front Camera</div><div class="setting-value off">OFF</div></div>
+      <div class="setting-row"><div class="setting-name">Preserve Settings → Camera Mode</div><div class="setting-value on">ON</div></div>
+    </div>
+
+    <div class="group-title">Camera App (top icons)</div>
+    <div class="settings-grid">
+      <div class="setting-row"><div class="setting-name">Live Photo</div><div class="setting-value off">OFF</div></div>
+      <div class="setting-row"><div class="setting-name">Flash</div><div class="setting-value off">OFF</div></div>
+      <div class="setting-row"><div class="setting-name">Mode</div><div class="setting-value">Photo</div></div>
+      <div class="setting-row"><div class="setting-name">Zoom <small>move closer instead</small></div><div class="setting-value">1x</div></div>
+      <div class="setting-row"><div class="setting-name">Aspect Ratio</div><div class="setting-value">4:3</div></div>
+    </div>
+
+    <div class="item" data-id="s1"><div class="check"></div><div class="item-text">Camera settings confirmed on my phone</div></div>
+  </div>
+</section>
+
+<!-- ====== SECTION 3: SHOOTING TECHNIQUE (reference) ====== -->
+<section class="section" data-key="technique" data-reference="true">
+  <div class="section-head">
+    <span class="section-title">Shooting Technique</span>
+    <span class="section-progress reference" data-progress>REFERENCE</span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Shoot horizontal (landscape) — <b>always</b></div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Hold phone at chest height (~4–5 feet)</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Shoot from corners and doorways for depth</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Tap screen to set focus and adjust exposure</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Keep lines straight using the grid</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Larger rooms: at least <b>two angles</b> — entry perspective and from back wall</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Take 3–5 shots per angle; pick the best later</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Never use digital zoom — move closer instead</div></div>
+    <div class="ref-item"><div class="ref-bullet"></div><div class="ref-text">Avoid shooting into bright windows; position windows to your side</div></div>
+  </div>
+</section>
+
+<!-- ====== SECTION 4: INTERIOR ====== -->
+<section class="section" data-key="interior">
+  <div class="section-head">
+    <span class="section-title">Interior Shot List</span>
+    <span class="section-progress" data-progress></span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="item" data-id="i1"><div class="check"></div><div class="item-text"><b>Kitchen:</b> full layout shot + close-up of upgrades</div></div>
+    <div class="item" data-id="i2"><div class="check"></div><div class="item-text"><b>Bathrooms:</b> close toilet lid, shoot from doorway corner</div></div>
+    <div class="item" data-id="i3"><div class="check"></div><div class="item-text"><b>Bedrooms:</b> doorway angle + closet if walk-in</div></div>
+    <div class="item" data-id="i4"><div class="check"></div><div class="item-text"><b>Living room:</b> two angles minimum</div></div>
+    <div class="item" data-id="i5"><div class="check"></div><div class="item-text">Highlight standout features: fireplace, kitchen island, etc.</div></div>
+    <div class="item" data-id="i6"><div class="check"></div><div class="item-text">Building amenities: laundry</div></div>
+  </div>
+</section>
+
+<!-- ====== SECTION 5: EXTERIOR ====== -->
+<section class="section" data-key="exterior">
+  <div class="section-head">
+    <span class="section-title">Exterior Shot List</span>
+    <span class="section-progress" data-progress></span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="group-title">Best Times to Shoot</div>
+    <div class="pill-row">
+      <span class="pill good">Morning 9–11 AM</span>
+      <span class="pill good">Afternoon 3–5 PM</span>
+      <span class="pill good">Overcast OK</span>
+      <span class="pill bad">Avoid midday sun</span>
+      <span class="pill bad">Avoid rain / fog</span>
+      <span class="pill bad">Don't shoot into the sun</span>
+    </div>
+    <div class="group-title">What to Capture</div>
+    <div class="item" data-id="e1"><div class="check"></div><div class="item-text">Front of building — straight-on <b>and</b> 45° angle</div></div>
+    <div class="item" data-id="e2"><div class="check"></div><div class="item-text">Entry door, parking, garage</div></div>
+    <div class="item" data-id="e3"><div class="check"></div><div class="item-text">Yard, patio, deck, balcony</div></div>
+    <div class="item" data-id="e5"><div class="check"></div><div class="item-text">Move <b>your own</b> vehicle, trash cans, hoses out of frame</div></div>
+    <div class="item" data-id="e4"><div class="check"></div><div class="item-text">Community amenities: pool, gym, lobby, dog run</div></div>
+    <div class="item" data-id="e6"><div class="check"></div><div class="item-text">Neighborhood amenities: park, trail</div></div>
+  </div>
+</section>
+
+<!-- ====== SECTION 6: SAVING & SUBMITTING ====== -->
+<section class="section" data-key="submit">
+  <div class="section-head">
+    <span class="section-title">Before You Leave</span>
+    <span class="section-progress" data-progress></span>
+    <span class="chevron"></span>
+  </div>
+  <div class="section-body">
+    <div class="group-title">Confirm Before Driving Off</div>
+    <div class="item" data-id="x1"><div class="check"></div><div class="item-text">Photos are sharp, in focus, and not tilted</div></div>
+    <div class="item" data-id="x2"><div class="check"></div><div class="item-text">No clutter, staff reflections, or cleaning supplies visible</div></div>
+    <div class="item" data-id="x3"><div class="check"></div><div class="item-text">Lighting is even — not too dark or overexposed</div></div>
+    <div class="item" data-id="x4"><div class="check"></div><div class="item-text">Upload to shared folder within <b>24 hours</b></div></div>
+    <div class="item" data-id="x5"><div class="check"></div><div class="item-text">File named with property address and date</div></div>
+    <div class="item" data-id="x6"><div class="check"></div><div class="item-text">No filters applied — submit photos as captured</div></div>
+  </div>
+</section>
+
+<!-- ====== UPLOAD TO ONEDRIVE ====== -->
+<section class="upload-panel">
+  <div class="upload-eyebrow">Final step</div>
+  <h3>Upload Your Photos</h3>
+  <p>Photos go straight to the Landmark Photo QC inbox in OneDrive.</p>
+  <a class="upload-btn" href="https://visitlandmark-my.sharepoint.com/:f:/p/haley_vander_wel/IgDMx4rLcyeDSpXKDjag8Js9AcIUgGgdGyxYNHhhE-qji0Y?e=dTu3B3" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4a7.5 7.5 0 0 0-6.96 4.75A5.5 5.5 0 0 0 6.5 19.5h12a4.5 4.5 0 0 0 .85-8.92zM13 13v4h-2v-4H8l4-4 4 4h-3z"/>
+    </svg>
+    Open OneDrive Upload
+  </a>
+  <div class="upload-hint">
+    Sign in with your Landmark account if prompted. Tap the upload button in OneDrive, then choose photos from your camera roll.
+  </div>
+</section>
+
+<!-- ====== BRAND FOOTER ====== -->
+<div class="brand-footer">
+  <div class="footer-rule"></div>
+  360-738-1022 &nbsp;|&nbsp; VISITLANDMARK.COM
+</div>
+
+<!-- ====== FOOTER CTA ====== -->
+<div class="footer-cta">
+  <button class="review-btn" id="reviewBtn">Review My Shoot</button>
+</div>
+
+<!-- ====== SUMMARY MODAL ====== -->
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <div class="modal-grab"></div>
+    <h2>Shoot Summary</h2>
+    <div class="modal-sub" id="modalAddr">—</div>
+    <div class="modal-rule"></div>
+
+    <div class="modal-section">
+      <h3>Outstanding Items</h3>
+      <ul class="modal-list" id="missingList">
+        <li><span class="dot done"></span>Nothing left — you're cleared to leave the property.</li>
+      </ul>
+    </div>
+
+    <div class="modal-section">
+      <h3>Completed</h3>
+      <ul class="modal-list" id="doneList"></ul>
+    </div>
+
+    <div class="reminder-box">
+      <strong>Reminders</strong>
+      Upload to the shared folder within 24 hours. Name the file <i>address_YYYY-MM-DD</i>. Submit photos as captured — no filters.
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn-secondary" id="closeModal">Back to Checklist</button>
+      <button class="btn-primary" id="finishShoot">Finish &amp; Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'lm_photo_checklist_v1';
+  var state = load() || { addr:'', started:'', items:{} };
+
+  // -- Render saved state --
+  if (state.addr) document.getElementById('addr').value = state.addr;
+  if (state.started) document.getElementById('dateStamp').textContent = 'Started: ' + state.started;
+  Object.keys(state.items).forEach(function(id){
+    if (state.items[id]) {
+      var el = document.querySelector('.item[data-id="'+id+'"]');
+      if (el) el.classList.add('checked');
+    }
+  });
+
+  // -- Section toggle --
+  document.querySelectorAll('.section-head').forEach(function(head){
+    head.addEventListener('click', function(){
+      head.parentElement.classList.toggle('open');
+    });
+  });
+
+  // -- Item check toggle --
+  document.querySelectorAll('.item').forEach(function(item){
+    item.addEventListener('click', function(){
+      item.classList.toggle('checked');
+      var id = item.dataset.id;
+      state.items[id] = item.classList.contains('checked');
+      if (!state.started) {
+        var d = new Date();
+        state.started = d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+        document.getElementById('dateStamp').textContent = 'Started: ' + state.started;
+      }
+      save();
+      updateProgress();
+    });
+  });
+
+  // -- Address --
+  document.getElementById('addr').addEventListener('input', function(e){
+    state.addr = e.target.value;
+    save();
+  });
+
+  // -- Reset --
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (!confirm('Start a new shoot? This clears all checks and the address.')) return;
+    state = { addr:'', started:'', items:{} };
+    save();
+    document.querySelectorAll('.item.checked').forEach(function(el){ el.classList.remove('checked'); });
+    document.getElementById('addr').value = '';
+    document.getElementById('dateStamp').textContent = 'Started: —';
+    updateProgress();
+    toast('Cleared — ready for the next property');
+  });
+
+  // -- Review modal --
+  var modal = document.getElementById('modal');
+  document.getElementById('reviewBtn').addEventListener('click', openReview);
+  document.getElementById('closeModal').addEventListener('click', function(){ modal.classList.remove('show'); });
+  document.getElementById('finishShoot').addEventListener('click', function(){
+    state = { addr:'', started:'', items:{} };
+    save();
+    document.querySelectorAll('.item.checked').forEach(function(el){ el.classList.remove('checked'); });
+    document.getElementById('addr').value = '';
+    document.getElementById('dateStamp').textContent = 'Started: —';
+    updateProgress();
+    modal.classList.remove('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+    toast('Shoot complete. Reset for the next one.');
+  });
+  modal.addEventListener('click', function(e){
+    if (e.target === modal) modal.classList.remove('show');
+  });
+
+  function openReview(){
+    var allItems = Array.prototype.slice.call(document.querySelectorAll('.item'));
+    var missing = allItems.filter(function(el){ return !el.classList.contains('checked'); });
+    var done = allItems.filter(function(el){ return el.classList.contains('checked'); });
+
+    var addr = state.addr || 'No address entered';
+    document.getElementById('modalAddr').textContent = addr + (state.started ? ' · ' + state.started : '');
+
+    var missingList = document.getElementById('missingList');
+    if (missing.length === 0) {
+      missingList.innerHTML = '<li><span class="dot done"></span>Nothing left — you\'re cleared to leave the property.</li>';
+    } else {
+      missingList.innerHTML = missing.map(function(el){
+        var section = el.closest('.section').querySelector('.section-title').textContent;
+        var text = el.querySelector('.item-text').innerHTML;
+        return '<li><span class="dot"></span><div><b>'+section+'</b><br><span style="color:#595959;font-size:13px">'+text+'</span></div></li>';
+      }).join('');
+    }
+
+    var doneList = document.getElementById('doneList');
+    if (done.length === 0) {
+      doneList.innerHTML = '<li style="color:#595959">— Nothing checked yet —</li>';
+    } else {
+      doneList.innerHTML = done.map(function(el){
+        var text = el.querySelector('.item-text').innerHTML;
+        return '<li><span class="dot done"></span><span style="color:#595959;font-size:13px">'+text+'</span></li>';
+      }).join('');
+    }
+
+    modal.classList.add('show');
+  }
+
+  // -- Progress --
+  function updateProgress(){
+    var allItems = document.querySelectorAll('.item');
+    var doneItems = document.querySelectorAll('.item.checked');
+    var total = allItems.length;
+    var done = doneItems.length;
+    var pct = total ? Math.round(done/total*100) : 0;
+    document.getElementById('doneCount').textContent = done;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+
+    document.querySelectorAll('.section').forEach(function(sec){
+      if (sec.dataset.reference === 'true') return;  // skip reference-only sections
+      var items = sec.querySelectorAll('.item');
+      var checked = sec.querySelectorAll('.item.checked');
+      var prog = sec.querySelector('[data-progress]');
+      if (items.length === 0) { prog.textContent = ''; return; }
+      prog.textContent = checked.length + '/' + items.length;
+      if (checked.length === items.length) prog.classList.add('complete');
+      else prog.classList.remove('complete');
+    });
+  }
+  updateProgress();
+
+  // -- Persist --
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function load(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch(e){ return null; }
+  }
+
+  // -- Toast --
+  var toastTimer;
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+})();
+</script>
+</body>
+</html>
